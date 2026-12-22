@@ -1,0 +1,130 @@
+@import "tailwindcss";
+
+@theme {
+  /* Studio paper, its light and shade, his shirt, and a clean reading ground */
+  --color-*: initial;
+  --color-apricot: #f2ae78;
+  --color-apricot-lit: #fbc797;
+  --color-apricot-deep: #e8995c;
+  --color-ink: #1d1820;
+  --color-ink-lit: #2c2530;
+  --color-milk: #fffaf4;
+  --color-ash: #665b68;
+  --color-ash-lit: #cbbfc6;
+
+  --breakpoint-*: initial;
+  --breakpoint-sm: 35rem;
+  --breakpoint-lg: 56.25rem;
+  --breakpoint-xl: 64rem;
+
+  --radius-control: 4px;
+
+  --text-title: clamp(2.35rem, 5.4vw, 6.25rem);
+  --text-title--line-height: 0.95;
+  --text-title--letter-spacing: -0.045em;
+  --text-title--font-weight: 600;
+  --text-name: clamp(1.75rem, 2.9vw, 3.25rem);
+  --text-name--line-height: 1;
+  --text-name--letter-spacing: -0.035em;
+  --text-name--font-weight: 600;
+  --text-lead: clamp(1.1875rem, 1.75vw, 1.875rem);
+  --text-lead--line-height: 1.24;
+  --text-lead--letter-spacing: -0.018em;
+  --text-body: 1.0625rem;
+  --text-body--line-height: 1.5;
+  --text-small: 0.9375rem;
+  --text-small--line-height: 1.4;
+
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+
+  /* The page opens the way his biggest reel does: hard cuts, no fades. Two close shots, then the wide one with the titles */
+  --animate-titles: titles 0.95s step-end;
+  @keyframes titles {
+    0% { visibility: hidden; }
+    68% { visibility: visible; }
+  }
+  --animate-cuts: cuts 0.95s step-end;
+  @keyframes cuts {
+    0% { transform: scale(2.35); }
+    34% { transform: scale(1.5); }
+    68% { transform: none; }
+  }
+}
+
+@theme inline {
+  --font-sans: var(--font-mona);
+  --spacing-gut: var(--gut);
+  --spacing-gap: var(--gap);
+  --spacing-bar: var(--bar);
+}
+
+/* Room to pin things, and the visitor has not asked for less motion */
+@custom-variant roomy (@media (min-width: 56.25rem) and (min-height: 560px) and (prefers-reduced-motion: no-preference));
+
+@layer base {
+  :root {
+    --gut: max(clamp(20px, 3.3vw, 64px), (100vw - 1760px) / 2);
+    /* Space above and below a band's content */
+    --gap: clamp(64px, 8.4vw, 148px);
+    --bar: 60px;
+  }
+  html {
+    background: var(--color-ink);
+    color: var(--color-ink);
+    scroll-padding-top: var(--bar);
+  }
+  body {
+    font-family: var(--font-sans);
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+    -webkit-font-smoothing: antialiased;
+    overflow-x: clip;
+  }
+  h1, h2, h3 { text-wrap: balance; }
+  p, dd { text-wrap: pretty; }
+  button { cursor: pointer; }
+  video { background: var(--color-ink-lit); }
+  ::selection { background: var(--color-ink); color: var(--color-apricot); }
+  :focus-visible { outline: 3px solid var(--color-ink); outline-offset: 3px; }
+  .on-ink :focus-visible { outline-color: var(--color-apricot); }
+}
+
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar { display: none; }
+}
+
+/* A text link: the line is always there, and thickens under the pointer */
+@utility link {
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 0.26em;
+  @media (hover: hover) {
+    &:hover { text-decoration-thickness: 3px; }
+  }
+}
+
+/* Phone menu: the browser's own popover, with an entry transition */
+#menu {
+  transition: opacity 0.16s, overlay 0.16s allow-discrete, display 0.16s allow-discrete;
+  opacity: 0;
+}
+#menu:popover-open {
+  opacity: 1;
+  @starting-style { opacity: 0; }
+}
+
+/* The two lines of the menu button cross while the menu is open */
+header:has(#menu:popover-open) .menu-button span:first-child { transform: translateY(4.5px) rotate(45deg); }
+header:has(#menu:popover-open) .menu-button span:last-child { transform: translateY(-4.5px) rotate(-45deg); }
+
+/* Film player */
+@keyframes film-in { from { opacity: 0; scale: 0.96; } }
+@keyframes veil-in { from { opacity: 0; } }
+.film-in { animation: film-in 0.28s var(--ease-out); }
+.veil-in { animation: veil-in 0.2s ease-out; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01s !important; transition-duration: 0.01s !important; }
+  [data-moves] { transform: none !important; opacity: 1 !important; }
+}
